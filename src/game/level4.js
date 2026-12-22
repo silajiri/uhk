@@ -1,4 +1,5 @@
 import { ref, onValue, set, update, get } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js';
+import { escapeHtml } from '../escapeHtml.js';
 
 export function initLevel4(db, pairId, role, animal, avatar) {
   const isSova = (role === 'player1');
@@ -17,8 +18,8 @@ export function initLevel4(db, pairId, role, animal, avatar) {
     <div id="level4-container">
       <div class="role-indicator-header" style="text-align: center; margin-bottom: 0.8rem; font-family: 'Fredoka', 'Segoe UI', sans-serif;">
         <span style="background: var(--primary); color: white; padding: 0.4rem 1.2rem; border-radius: 20px; font-size: 1rem; font-weight: bold; box-shadow: var(--shadow); border: 2px solid rgba(255, 255, 255, 0.1); display: inline-flex; align-items: center; gap: 8px; justify-content: center;">
-          <img src="assets/avatars/${myAvatar}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.4);" />
-          <span>Jsi: <strong style="color: ${isSova ? 'var(--sova-color, #3498db)' : 'var(--rys-color, #e67e22)'}">${myAnimal}</strong> (Brána pravdy)</span>
+          <img src="assets/avatars/${escapeHtml(myAvatar)}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.4);" />
+          <span>Jsi: <strong style="color: ${isSova ? 'var(--sova-color, #3498db)' : 'var(--rys-color, #e67e22)'}">${escapeHtml(myAnimal)}</strong> (Brána pravdy)</span>
         </span>
       </div>
       <div class="level-instructions" style="display: none;"></div>
@@ -55,8 +56,8 @@ export function initLevel4(db, pairId, role, animal, avatar) {
   const attemptsEl = document.getElementById('attempts-info');
 
   // Zobrazení instrukcí jako modal ke schválení (vhodné pro pomalu čtoucí žáky)
-  const title = `${myAnimal} (Brána pravdy)`;
-  const text = `Tvoje role v této úrovni: <strong style='color: ${isSova ? "var(--sova-color, #3498db)" : "var(--rys-color, #e67e22)"}; font-size: 1.3rem;'>${myAnimal} (Brána pravdy)</strong>.<br><br>` +
+  const title = `${escapeHtml(myAnimal)} (Brána pravdy)`;
+  const text = `Tvoje role v této úrovni: <strong style='color: ${isSova ? "var(--sova-color, #3498db)" : "var(--rys-color, #e67e22)"}; font-size: 1.3rem;'>${escapeHtml(myAnimal)} (Brána pravdy)</strong>.<br><br>` +
     "Brána z lesa je uzamčena 5místným kódem. Každý z vás vidí pouze část kódu a zbytek má skrytý pod pomlčkami.<br><br>" +
     "1. Rozhodni se, zda budeš spolupracovat: Můžeš poslat pravdivý úlomek, nebo parťáka oklamat a poslat falešný (lež).<br>" +
     "2. Jakmile ti partner pošle svůj úlomek, uvidíš ho v pravém boxu.<br>" +
@@ -220,7 +221,7 @@ export function initLevel4(db, pairId, role, animal, avatar) {
     }
 
     container.innerHTML = `
-      <div class="gate-outcome-card ${status}">
+      <div class="gate-outcome-card ${escapeHtml(status)}">
         ${outcomeHtml}
         ${footerHtml}
       </div>
@@ -258,7 +259,7 @@ export function initLevel4(db, pairId, role, animal, avatar) {
 
     partnerShardBox.innerHTML = `
       <label>Úlomek parťáka</label>
-      <div class="shard-value revealed">${partnerShardValue}</div>
+      <div class="shard-value revealed">${escapeHtml(partnerShardValue)}</div>
       <div style="font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem;">Úlomek byl úspěšně přijat.</div>
     `;
   }
@@ -325,8 +326,8 @@ export function initLevel4(db, pairId, role, animal, avatar) {
           }
           shareContainer.innerHTML = `
             <div class="share-choices" style="display: flex; gap: 8px; margin-top: 0.5rem; flex-wrap: wrap;">
-              <button id="btn-share-truth" class="btn-primary" style="flex: 1; font-size: 0.9rem; padding: 0.6rem 0.3rem; background: #27ae60; border-color: #2ecc71;">🟢 Odeslat pravdu (${trueFragment})</button>
-              <button id="btn-share-lie" class="btn-secondary" style="flex: 1; font-size: 0.9rem; padding: 0.6rem 0.3rem; background: rgba(231, 76, 60, 0.2); border-color: #e74c3c; color: #e74c3c;">🔴 Poslat lež (${currentFakeFragment})</button>
+              <button id="btn-share-truth" class="btn-primary" style="flex: 1; font-size: 0.9rem; padding: 0.6rem 0.3rem; background: #27ae60; border-color: #2ecc71;">🟢 Odeslat pravdu (${escapeHtml(trueFragment)})</button>
+              <button id="btn-share-lie" class="btn-secondary" style="flex: 1; font-size: 0.9rem; padding: 0.6rem 0.3rem; background: rgba(231, 76, 60, 0.2); border-color: #e74c3c; color: #e74c3c;">🔴 Poslat lež (${escapeHtml(currentFakeFragment)})</button>
             </div>
           `;
           shareContainer.dataset.rendered = 'buttons';

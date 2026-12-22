@@ -1,5 +1,6 @@
 import { ref, onValue, set, update, serverTimestamp, push } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js';
 import { getAuth, signOut } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js';
+import { escapeHtml } from '../escapeHtml.js';
 
 export function initReflection(db, pairId, role, animal) {
   console.log(`Inicializace Reflexe pro místnost: ${pairId}, role: ${role}`);
@@ -136,28 +137,28 @@ function renderRevealScreen(root, partnerAnimal, resets, myBridge, partnerBridge
       <div class="stats-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin: 1.5rem 0;">
         <div style="background: rgba(255,255,255,0.03); padding: 0.8rem; border-radius: 16px; border: 1px solid var(--border);">
           <div style="font-size: 1.8rem;">🛡️</div>
-          <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent); margin-top: 0.5rem;">${resets}</div>
+          <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent); margin-top: 0.5rem;">${escapeHtml(resets)}</div>
           <div class="input-hint" style="font-size:0.75rem;">pády do pasti (L1)</div>
         </div>
         <div style="background: rgba(255,255,255,0.03); padding: 0.8rem; border-radius: 16px; border: 1px solid var(--border);">
           <div style="font-size: 1.8rem;">🌉</div>
           <div style="font-size: 0.95rem; font-weight: 700; color: var(--accent); margin-top: 0.5rem; line-height: 1.3;">
             Tvůj most: ${myBResult}<br>
-            Podpora od něj: ${partnerBSupport}x<br>
-            Hate od něj: ${partnerBHate}x<br>
+            Podpora od něj: ${escapeHtml(partnerBSupport)}x<br>
+            Hate od něj: ${escapeHtml(partnerBHate)}x<br>
             Reakce: ${partnerBFinal}
           </div>
           <div class="input-hint" style="font-size:0.75rem; margin-top:0.3rem;">Skleněný most (L3)</div>
         </div>
         <div style="background: rgba(255,255,255,0.03); padding: 0.8rem; border-radius: 16px; border: 1px solid var(--border);">
           <div style="font-size: 1.8rem;">🔑</div>
-          <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent); margin-top: 0.5rem;">${attempts}</div>
+          <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent); margin-top: 0.5rem;">${escapeHtml(attempts)}</div>
           <div class="input-hint" style="font-size:0.75rem;">chybné pokusy (L4)</div>
         </div>
       </div>
 
       <p class="module-description" style="font-size: 1.1rem; margin-top: 1.5rem;">
-        Tvým partnerem ve hře byl anonymní <strong>${partnerAnimal}</strong>.
+        Tvým partnerem ve hře byl anonymní <strong>${escapeHtml(partnerAnimal)}</strong>.
       </p>
 
       <div class="reflection-card-wrap">
@@ -166,13 +167,13 @@ function renderRevealScreen(root, partnerAnimal, resets, myBridge, partnerBridge
             <div style="font-size: 3.5rem;">❓</div>
           </div>
           <div class="reflection-card-back">
-            <img src="${avatarPath}" alt="Avatar partnera" onerror="this.src='assets/avatars/default.svg'">
+            <img src="${escapeHtml(avatarPath)}" alt="Avatar partnera" onerror="this.src='assets/avatars/default.svg'">
           </div>
         </div>
       </div>
 
       <div id="revealed-name-display" style="opacity: 0; height: 0; overflow: hidden; transition: all 0.5s ease; margin-top: 0.5rem;">
-        <h2 style="margin: 0; font-size: 1.8rem; color: #2ecc71;">${partnerIdentity.name}</h2>
+        <h2 style="margin: 0; font-size: 1.8rem; color: #2ecc71;">${escapeHtml(partnerIdentity.name)}</h2>
         <p style="color: var(--muted); margin: 0 0 1rem 0;">byl tvým herním parťákem!</p>
       </div>
 
@@ -339,9 +340,9 @@ function renderReflectionScreenOuter(root, partnerIdentity, avatarPath, escapedP
       
       <div style="margin: 1.5rem 0; display: flex; flex-direction: column; align-items: center; gap: 0.75rem;">
         <div style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--accent); box-shadow: var(--glow); overflow: hidden; background: rgba(255,255,255,0.05); display: grid; place-items: center;">
-          <img src="${avatarPath}" alt="Avatar partnera" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='assets/avatars/default.svg'">
+          <img src="${escapeHtml(avatarPath)}" alt="Avatar partnera" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='assets/avatars/default.svg'">
         </div>
-        <h1 style="margin: 0; font-size: 1.8rem;">${partnerIdentity.name}</h1>
+        <h1 style="margin: 0; font-size: 1.8rem;">${escapeHtml(partnerIdentity.name)}</h1>
         <p style="color: #2ecc71; font-weight: 700; margin: 0; font-size: 1.1rem;">byl tvým herním parťákem!</p>
       </div>
 
@@ -392,7 +393,7 @@ function renderReflectionScreenOuter(root, partnerIdentity, avatarPath, escapedP
       </div>
 
       <div class="chat-input-row" style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
-        <input type="text" id="reflection-chat-input" placeholder="Napiš parťákovi zprávu..." style="flex-grow: 1; padding: 0.8rem 1rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: #fff; border-radius: 12px; font-family: inherit; font-size: 1rem;" />
+        <input type="text" id="reflection-chat-input" maxlength="1000" placeholder="Napiš parťákovi zprávu..." style="flex-grow: 1; padding: 0.8rem 1rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: #fff; border-radius: 12px; font-family: inherit; font-size: 1rem;" />
         <button id="btn-send-chat-msg" class="btn-primary" style="padding: 0.8rem 1.5rem; border-radius: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;">Odeslat 🚀</button>
       </div>
       
@@ -456,16 +457,6 @@ function renderChatMessages(db, pairId, role, chatData, partnerIdentity) {
   }
 
   setupChatInput(db, pairId, role);
-}
-
-function escapeHtml(str) {
-  if (!str) return "";
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
 }
 
 function setupChatInput(db, pairId, role) {

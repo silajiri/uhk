@@ -4,6 +4,7 @@ import { initLevel2 } from './level2.js';
 import { initLevel3 } from './level3.js';
 import { initLevel4 } from './level4.js';
 import { initReflection } from './reflection.js';
+import { escapeHtml } from '../escapeHtml.js';
 
 export function initGameRouter(db, pairId, role, animal, avatar) {
   // Posluchač pro překreslení po odhalení identity
@@ -70,7 +71,7 @@ export function initGameRouter(db, pairId, role, animal, avatar) {
             <div class="level-transition-card">
               <div class="success-icon">🌟</div>
               <h1>Cíl dosažen!</h1>
-              <p>Společně jste ruku v ruce bezpečně prošli temným lesem. <strong>${p1Animal}</strong> vedl(a) s rozvahou a <strong>${p2Animal}</strong> projevil(a) hlubokou důvěru.</p>
+              <p>Společně jste ruku v ruce bezpečně prošli temným lesem. <strong>${escapeHtml(p1Animal)}</strong> vedl(a) s rozvahou a <strong>${escapeHtml(p2Animal)}</strong> projevil(a) hlubokou důvěru.</p>
               <div class="status-message" style="margin-bottom: 1.5rem;">Připravte se, Mlžný les začíná chladnout...</div>
               <button id="btn-transition-continue" class="btn-crystal" style="width: 100%; padding: 1.1rem; font-size: 1.15rem; font-weight: 700; cursor: pointer; border-radius: 18px;">
                 Pokračovat do další úrovně ➔

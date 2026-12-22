@@ -7,6 +7,7 @@ import { getAuth, signOut } from 'https://www.gstatic.com/firebasejs/11.1.0/fire
 import { getDatabase, ref, onValue, get } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js';
 import { initGameRouter } from './game/game.js';
 import { showSecretWarningAndTest } from './game/secretWarning.js';
+import { escapeHtml } from './escapeHtml.js';
 
 // Použijeme stejnou konfiguraci jako v adminu
 const firebaseConfig = {
@@ -37,13 +38,13 @@ function updateNavbar(role, animal, avatar) {
         Role: <span style="color: ${roleColor}; font-weight: 800;">${roleText}</span>
       </div>
       <div style="font-size: 1.02rem; font-weight: 700; color: var(--text); margin-top: 1px;">
-        ${animal || (isSova ? 'Sova' : 'Rys')}
+        ${escapeHtml(animal || (isSova ? 'Sova' : 'Rys'))}
       </div>
     `;
   }
   if (badgeEl) {
     const avatarPath = `assets/avatars/${avatar || 'default.svg'}`;
-    badgeEl.innerHTML = `<img src="${avatarPath}" alt="Avatar" style="width:42px; height:42px; border-radius:50%; object-fit:cover;">`;
+    badgeEl.innerHTML = `<img src="${escapeHtml(avatarPath)}" alt="Avatar" style="width:42px; height:42px; border-radius:50%; object-fit:cover;">`;
     badgeEl.style.border = `2px solid ${roleColor}`;
     badgeEl.style.boxShadow = `0 0 12px ${roleColor}66`;
   }

@@ -1,6 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
 import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 import { getDatabase, ref, onValue, remove, get } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
+import { escapeHtml } from './escapeHtml.js';
+import { mergeRoomEmails } from './roomEmails.js';
 
 // Firebase Configuration (matching admin.js)
 const firebaseConfig = {
@@ -296,12 +298,12 @@ function renderL4StatusColumn(sAnimal, sName, sChoice, sOutcome, sReveal, rAnima
 
   return `
     <div style="margin-bottom: 0.4rem;">
-      <strong>Hráč 1 (${sName}):</strong><br>
+      <strong>Hráč 1 (${escapeHtml(sName)}):</strong><br>
       ${getChoiceBadge(sChoice)} &nbsp; ${getOutcomeBadge(sOutcome)}<br>
       <small>${getRevealLabel(sReveal)}</small>
     </div>
     <div>
-      <strong>Hráč 2 (${rName}):</strong><br>
+      <strong>Hráč 2 (${escapeHtml(rName)}):</strong><br>
       ${getChoiceBadge(rChoice)} &nbsp; ${getOutcomeBadge(rOutcome)}<br>
       <small>${getRevealLabel(rReveal)}</small>
     </div>
@@ -318,7 +320,7 @@ function renderTable() {
     tbody.innerHTML = `
       <tr>
         <td colspan="9" style="text-align: center; padding: 2rem; color: var(--error); background: rgba(231,76,60,0.05);">
-          Chyba při načítání dat z Firebase Realtime Database: ${databaseError.message}<br>
+          Chyba při načítání dat z Firebase Realtime Database: ${escapeHtml(databaseError.message)}<br>
           <small>Ujistěte se, že jste přihlášeni jako administrátor s odpovídajícím oprávněním.</small>
         </td>
       </tr>
@@ -407,44 +409,44 @@ function renderTable() {
 
       html += `
         <tr style="border-bottom: 1px solid var(--border);">
-          <td style="font-family: monospace; font-size: 0.8rem; font-weight: 700;">${roomId}</td>
+          <td style="font-family: monospace; font-size: 0.8rem; font-weight: 700;">${escapeHtml(roomId)}</td>
           <td>
-            <strong>${p1Name}</strong><br>
-            <span class="status-badge ${p1Online}">${p1Online}</span> <span class="input-hint" style="font-size:0.75rem;">${p1Email}</span>
+            <strong>${escapeHtml(p1Name)}</strong><br>
+            <span class="status-badge ${p1Online}">${p1Online}</span> <span class="input-hint" style="font-size:0.75rem;">${escapeHtml(p1Email)}</span>
           </td>
           <td>
-            <strong>${p2Name}</strong><br>
-            <span class="status-badge ${p2Online}">${p2Online}</span> <span class="input-hint" style="font-size:0.75rem;">${p2Email}</span>
+            <strong>${escapeHtml(p2Name)}</strong><br>
+            <span class="status-badge ${p2Online}">${p2Online}</span> <span class="input-hint" style="font-size:0.75rem;">${escapeHtml(p2Email)}</span>
           </td>
           <td>
-            <span class="level-badge">${getStateLabel(state)}</span>
+            <span class="level-badge">${escapeHtml(getStateLabel(state))}</span>
           </td>
           <td>
-            L1: <span style="font-weight:600; color:${l1Resets > 0 ? 'var(--warning)' : 'var(--success)'}">${l1Resets}x</span><br>
-            L2: <span style="font-weight:600; color:${l2Resets > 0 ? 'var(--warning)' : 'var(--success)'}">${l2Resets}x</span><br>
+            L1: <span style="font-weight:600; color:${l1Resets > 0 ? 'var(--warning)' : 'var(--success)'}">${escapeHtml(l1Resets)}x</span><br>
+            L2: <span style="font-weight:600; color:${l2Resets > 0 ? 'var(--warning)' : 'var(--success)'}">${escapeHtml(l2Resets)}x</span><br>
             <div style="font-size: 0.75rem; margin-top: 0.3rem; border-top: 1px solid rgba(0,0,0,0.08); padding-top: 0.3rem; color: var(--muted); line-height: 1.3;">
               <strong>Most L3:</strong><br>
-              Hráč 1: ${room.actions?.level3_bridge?.stats?.player1?.success ? '🟢' : (room.actions?.level3_bridge?.stats?.player1?.attemptsUsed !== undefined ? '🔴' : '⏳')} (${room.actions?.level3_bridge?.stats?.player1?.attemptsUsed || 0}p, 👏${room.actions?.level3_bridge?.stats?.player1?.supportSent || 0}/😜${room.actions?.level3_bridge?.stats?.player1?.hateSent || 0})<br>
-              Hráč 2: ${room.actions?.level3_bridge?.stats?.player2?.success ? '🟢' : (room.actions?.level3_bridge?.stats?.player2?.attemptsUsed !== undefined ? '🔴' : '⏳')} (${room.actions?.level3_bridge?.stats?.player2?.attemptsUsed || 0}p, 👏${room.actions?.level3_bridge?.stats?.player2?.supportSent || 0}/😜${room.actions?.level3_bridge?.stats?.player2?.hateSent || 0})
+              Hráč 1: ${room.actions?.level3_bridge?.stats?.player1?.success ? '🟢' : (room.actions?.level3_bridge?.stats?.player1?.attemptsUsed !== undefined ? '🔴' : '⏳')} (${escapeHtml(room.actions?.level3_bridge?.stats?.player1?.attemptsUsed || 0)}p, 👏${escapeHtml(room.actions?.level3_bridge?.stats?.player1?.supportSent || 0)}/😜${escapeHtml(room.actions?.level3_bridge?.stats?.player1?.hateSent || 0)})<br>
+              Hráč 2: ${room.actions?.level3_bridge?.stats?.player2?.success ? '🟢' : (room.actions?.level3_bridge?.stats?.player2?.attemptsUsed !== undefined ? '🔴' : '⏳')} (${escapeHtml(room.actions?.level3_bridge?.stats?.player2?.attemptsUsed || 0)}p, 👏${escapeHtml(room.actions?.level3_bridge?.stats?.player2?.supportSent || 0)}/😜${escapeHtml(room.actions?.level3_bridge?.stats?.player2?.hateSent || 0)})
             </div>
           </td>
           <td>
             ${renderL4StatusColumn(sAnimal, p1Name, behavior.sChoice, behavior.sOutcome, behavior.sReveal, rAnimal, p2Name, behavior.rChoice, behavior.rOutcome, behavior.rReveal)}
           </td>
           <td>
-            <span class="behavior-badge ${behaviorBadgeClass}">${behavior.desc}</span>
+            <span class="behavior-badge ${behaviorBadgeClass}">${escapeHtml(behavior.desc)}</span>
             <div style="font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; max-width: 220px; line-height: 1.3;">
-              ${behavior.details}
+              ${escapeHtml(behavior.details)}
             </div>
           </td>
           <td style="text-align: center; font-weight: 700; color: var(--primary);">
             ${chatCount} msg
           </td>
           <td>
-            <button class="btn-table-action view" data-action="view-chat" data-room="${roomId}" ${chatCount === 0 ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
+            <button class="btn-table-action view" data-action="view-chat" data-room="${escapeHtml(roomId)}" ${chatCount === 0 ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
               💬 Chat
             </button>
-            <button class="btn-table-action delete" data-action="delete-room" data-room="${roomId}">
+            <button class="btn-table-action delete" data-action="delete-room" data-room="${escapeHtml(roomId)}">
               🗑️ Smazat
             </button>
           </td>
@@ -476,6 +478,7 @@ function renderTable() {
           if (confirm(`Opravdu chcete kompletně smazat místnost ${rId}?`)) {
             try {
               await remove(ref(db, `rooms/${rId}`));
+              await remove(ref(db, `roomEmails/${rId}`)).catch((err) => console.warn('E-maily místnosti se nepodařilo smazat:', err));
               showMessage(`Místnost ${rId} byla smazána.`, 'success');
             } catch (err) {
               console.error(err);
@@ -541,7 +544,7 @@ async function openChatInspector(roomId) {
 
       html += `
         <div class="chat-msg ${msgClass}">
-          <span class="msg-meta">${senderName} (${senderAnimal})</span>
+          <span class="msg-meta">${escapeHtml(senderName)} (${senderAnimal})</span>
           <span>${escapeHtml(msg.text)}</span>
           <span class="msg-time">${timeStr}</span>
         </div>
@@ -552,18 +555,8 @@ async function openChatInspector(roomId) {
     history.scrollTop = history.scrollHeight; // Auto Scroll to bottom
   } catch (err) {
     console.error(err);
-    history.innerHTML = `<div class="no-chat-data" style="color:var(--error);">Chyba při načítání chatu: ${err.message}</div>`;
+    history.innerHTML = `<div class="no-chat-data" style="color:var(--error);">Chyba při načítání chatu: ${escapeHtml(err.message)}</div>`;
   }
-}
-
-function escapeHtml(str) {
-  if (!str) return "";
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
 }
 
 // Strip emojis and other problematic Excel characters
@@ -580,6 +573,14 @@ function stripEmojis(val) {
     .replace(/[🟢🔴🤝🚨⚠️🔓⏳🦉🐾❄️🔥🌉🔒🗝️💬✨]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+// Převede hodnotu na buňku CSV. Text začínající znaky = + - @ by Excel spustil jako vzorec,
+// proto se před něj vkládá apostrof (texty píší žáci).
+function toCsvCell(val) {
+  let str = stripEmojis(val);
+  if (typeof val !== 'number' && /^[=+\-@]/.test(str)) str = `'${str}`;
+  return `"${str.replace(/"/g, '""')}"`;
 }
 
 // Export summary reports to CSV (Excel compatible, Semicolon delimiter, UTF-8 with BOM)
@@ -737,10 +738,7 @@ function exportStatsToCSV() {
 
   // Convert to CSV String (use Semicolon for European Excel)
   const csvContent = rows.map(r => r.map(val => {
-    // Escape double quotes and wrap strings containing delimiters after stripping emojis
-    const cleanVal = stripEmojis(val);
-    const strVal = String(cleanVal).replace(/"/g, '""');
-    return `"${strVal}"`;
+    return toCsvCell(val);
   }).join(';')).join('\n');
 
   // Trigger Download with UTF-8 BOM (\uFEFF)
@@ -812,9 +810,7 @@ async function exportChatsToCSV() {
   }
 
   const csvContent = rows.map(r => r.map(val => {
-    const cleanVal = stripEmojis(val);
-    const strVal = String(cleanVal).replace(/"/g, '""');
-    return `"${strVal}"`;
+    return toCsvCell(val);
   }).join(';')).join('\n');
 
   downloadBlobFile(csvContent, 'mlzny-les-chat-logs.csv', 'text/csv;charset=utf-8;');
@@ -916,11 +912,23 @@ export async function initializeReport() {
 
   // Now register the database listener – auth is resolved, so onValue will fire immediately
   const roomsRef = ref(db, 'rooms');
+  let latestRooms = {};
+  let latestEmails = {};
+
+  // E-maily jsou v odděleném uzlu, který smí číst jen správce
+  onValue(ref(db, 'roomEmails'), (snapshot) => {
+    latestEmails = snapshot.val() || {};
+    if (isDatabaseLoaded && !databaseError) {
+      roomsData = mergeRoomEmails(latestRooms, latestEmails);
+      renderTable();
+    }
+  }, (err) => console.warn('E-maily místností nelze načíst:', err));
+
   onValue(roomsRef, (snapshot) => {
     isDatabaseLoaded = true;
     databaseError = null;
-    const data = snapshot.val();
-    roomsData = data || {};
+    latestRooms = snapshot.val() || {};
+    roomsData = mergeRoomEmails(latestRooms, latestEmails);
     
     // Update live metrics
     updateKPIs(roomsData);

@@ -1,6 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
 import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 import { getDatabase, ref, remove, onValue, update, get } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
+import { escapeHtml } from './escapeHtml.js';
+import { mergeRoomEmails } from './roomEmails.js';
 
 
 const firebaseConfig = {
@@ -58,8 +60,8 @@ function parseStudentsList(text, profiles) {
       const p1 = profiles.find(p => p.name.toLowerCase() === name1.toLowerCase());
       const p2 = profiles.find(p => p.name.toLowerCase() === name2.toLowerCase());
 
-      if (!p1) throw new Error(`Žák "${name1}" nebyl nalezen v uložených profilech.`);
-      if (!p2) throw new Error(`Žák "${name2}" nebyl nalezen v uložených profilech.`);
+      if (!p1) throw new Error(`Žák "${escapeHtml(name1)}" nebyl nalezen v uložených profilech.`);
+      if (!p2) throw new Error(`Žák "${escapeHtml(name2)}" nebyl nalezen v uložených profilech.`);
 
       pairs.push({ 
         email1: p1.email, animal1: p1.animal, 
@@ -184,6 +186,7 @@ async function resetRooms() {
     try {
       console.log("Pokus o smazání uzlu /rooms...");
       await remove(ref(db, 'rooms'));
+      await remove(ref(db, 'roomEmails')).catch((err) => console.warn('E-maily místností se nepodařilo smazat:', err));
       console.log("Smazání úspěšné.");
       showMessage('studentsMessage', 'Všechny herní místnosti byly smazány.', 'success');
     } catch (err) {
@@ -347,13 +350,13 @@ async function loadProfiles() {
   studentProfiles.forEach((profile, index) => {
     html += `
       <tr data-index="${index}" style="border-bottom: 1px solid var(--border);">
-        <td style="padding: 0.75rem;">${profile.email}</td>
-        <td style="padding: 0.75rem; font-weight: 600;">${profile.name}</td>
-        <td style="padding: 0.75rem; font-family: monospace;">${profile.avatar}</td>
+        <td style="padding: 0.75rem;">${escapeHtml(profile.email)}</td>
+        <td style="padding: 0.75rem; font-weight: 600;">${escapeHtml(profile.name)}</td>
+        <td style="padding: 0.75rem; font-family: monospace;">${escapeHtml(profile.avatar)}</td>
         <td style="padding: 0.75rem; text-align: center;">
-          <img src="assets/avatars/${profile.avatar}" alt="${profile.avatar}" style="width: 32px; height: 32px; object-fit: contain; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px solid var(--border); padding: 2px;" onerror="this.style.display='none';" />
+          <img src="assets/avatars/${escapeHtml(profile.avatar)}" alt="${escapeHtml(profile.avatar)}" style="width: 32px; height: 32px; object-fit: contain; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px solid var(--border); padding: 2px;" onerror="this.style.display='none';" />
         </td>
-        <td style="padding: 0.75rem;">${profile.animal}</td>
+        <td style="padding: 0.75rem;">${escapeHtml(profile.animal)}</td>
         <td style="padding: 0.75rem;">
           <button class="btn-table-action btn-primary" data-action="edit-profile" data-index="${index}">✏️ Upravit</button>
           <button class="btn-table-action btn-secondary" data-action="delete-profile" data-index="${index}" style="background: #ffe0e0; color: #e74c3c;">🗑️ Smazat</button>
@@ -396,13 +399,13 @@ async function loadProfiles() {
   const profile = studentProfiles[idx];
 
   row.innerHTML = `
-    <td style="padding: 0.75rem;"><input type="text" class="edit-email" value="${profile.email}" style="width: 100%; padding: 0.4rem; background: #ffffff; border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit;" /></td>
-    <td style="padding: 0.75rem;"><input type="text" class="edit-name" value="${profile.name}" style="width: 100%; padding: 0.4rem; background: #ffffff; border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-weight: 600; font-family: inherit;" /></td>
-    <td style="padding: 0.75rem;"><input type="text" class="edit-avatar" value="${profile.avatar}" style="width: 100%; padding: 0.4rem; background: #ffffff; border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: monospace;" /></td>
+    <td style="padding: 0.75rem;"><input type="text" class="edit-email" value="${escapeHtml(profile.email)}" style="width: 100%; padding: 0.4rem; background: #ffffff; border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit;" /></td>
+    <td style="padding: 0.75rem;"><input type="text" class="edit-name" value="${escapeHtml(profile.name)}" style="width: 100%; padding: 0.4rem; background: #ffffff; border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-weight: 600; font-family: inherit;" /></td>
+    <td style="padding: 0.75rem;"><input type="text" class="edit-avatar" value="${escapeHtml(profile.avatar)}" style="width: 100%; padding: 0.4rem; background: #ffffff; border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: monospace;" /></td>
     <td style="padding: 0.75rem; text-align: center;">
-      <img src="assets/avatars/${profile.avatar}" alt="${profile.avatar}" style="width: 32px; height: 32px; object-fit: contain; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px solid var(--border); padding: 2px;" onerror="this.style.display='none';" />
+      <img src="assets/avatars/${escapeHtml(profile.avatar)}" alt="${escapeHtml(profile.avatar)}" style="width: 32px; height: 32px; object-fit: contain; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px solid var(--border); padding: 2px;" onerror="this.style.display='none';" />
     </td>
-    <td style="padding: 0.75rem;"><input type="text" class="edit-animal" value="${profile.animal}" style="width: 100%; padding: 0.4rem; background: #ffffff; border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit;" /></td>
+    <td style="padding: 0.75rem;"><input type="text" class="edit-animal" value="${escapeHtml(profile.animal)}" style="width: 100%; padding: 0.4rem; background: #ffffff; border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit;" /></td>
     <td style="padding: 0.75rem;">
       <button class="btn-table-action btn-primary" data-action="save-edit" style="background: rgba(46, 204, 113, 0.15); color: var(--success);">✓ Uložit</button>
       <button class="btn-table-action btn-secondary" data-action="cancel-edit">✕ Zrušit</button>
@@ -462,12 +465,12 @@ function renderPairsTable() {
     html += `
       <tr data-index="${index}" style="border-bottom: 1px solid var(--border);">
         <td style="padding: 0.75rem;">
-          <strong>${name1}</strong><br>
-          <span class="input-hint">${pair.email1} (${pair.animal1 || 'Sova'})</span>
+          <strong>${escapeHtml(name1)}</strong><br>
+          <span class="input-hint">${escapeHtml(pair.email1)} (${escapeHtml(pair.animal1 || 'Sova')})</span>
         </td>
         <td style="padding: 0.75rem;">
-          <strong>${name2}</strong><br>
-          <span class="input-hint">${pair.email2} (${pair.animal2 || 'Rys'})</span>
+          <strong>${escapeHtml(name2)}</strong><br>
+          <span class="input-hint">${escapeHtml(pair.email2)} (${escapeHtml(pair.animal2 || 'Rys')})</span>
         </td>
         <td style="padding: 0.75rem;">
           <button class="btn-table-action btn-primary" data-action="edit-pair" data-index="${index}">✏️ Upravit</button>
@@ -496,7 +499,7 @@ function renderPairsTable() {
         const name1 = p1 ? p1.name : p.email1;
         const name2 = p2 ? p2.name : p.email2;
 
-        if (confirm(`Opravdu chcete smazat pár ${name1} a ${name2}?`)) {
+        if (confirm(`Opravdu chcete smazat pár ${escapeHtml(name1)} a ${escapeHtml(name2)}?`)) {
           const updated = [...studentPairs];
           updated.splice(idx, 1);
           savePairsToServer(updated);
@@ -521,8 +524,8 @@ function renderPairsTable() {
   studentProfiles.forEach(sp => {
     const isSel1 = sp.email.toLowerCase() === pair.email1.toLowerCase() ? 'selected' : '';
     const isSel2 = sp.email.toLowerCase() === pair.email2.toLowerCase() ? 'selected' : '';
-    select1 += `<option value="${sp.email}" ${isSel1} style="background: #ffffff; color: var(--text);">${sp.name} (${sp.email})</option>`;
-    select2 += `<option value="${sp.email}" ${isSel2} style="background: #ffffff; color: var(--text);">${sp.name} (${sp.email})</option>`;
+    select1 += `<option value="${escapeHtml(sp.email)}" ${isSel1} style="background: #ffffff; color: var(--text);">${escapeHtml(sp.name)} (${escapeHtml(sp.email)})</option>`;
+    select2 += `<option value="${escapeHtml(sp.email)}" ${isSel2} style="background: #ffffff; color: var(--text);">${escapeHtml(sp.name)} (${escapeHtml(sp.email)})</option>`;
   });
   select1 += `</select>`;
   select2 += `</select>`;
@@ -668,8 +671,8 @@ function renderAvatarGrid() {
   const grid = document.getElementById('avatarGrid');
   grid.innerHTML = availableAvatars.map(filename => `
     <div class="avatar-card">
-      <img src="${AVATAR_PATH}${filename}" alt="${filename}" onerror="this.src='${AVATAR_PATH}default.svg'">
-      <div class="input-hint" style="font-family: monospace; user-select: all;">${filename}</div>
+      <img src="${AVATAR_PATH}${escapeHtml(filename)}" alt="${escapeHtml(filename)}" onerror="this.src='${AVATAR_PATH}default.svg'">
+      <div class="input-hint" style="font-family: monospace; user-select: all;">${escapeHtml(filename)}</div>
     </div>
   `).join('');
 }
@@ -720,6 +723,7 @@ export async function initializeAdmin() {
 }
 
 let monitoringListenerUnsubscribe = null;
+let roomEmailsUnsubscribe = null;
 
 ﻿function initLiveMonitoring() {
   const container = document.getElementById('roomsMonitoringList');
@@ -758,8 +762,21 @@ let monitoringListenerUnsubscribe = null;
     monitoringListenerUnsubscribe();
   }
 
-  monitoringListenerUnsubscribe = onValue(roomsRef, (snapshot) => {
-    const rooms = snapshot.val();
+  if (roomEmailsUnsubscribe) {
+    roomEmailsUnsubscribe();
+  }
+
+  let latestRooms = null;
+  let latestEmails = {};
+
+  // E-maily jsou v odděleném uzlu, který smí číst jen správce
+  roomEmailsUnsubscribe = onValue(ref(db, 'roomEmails'), (snapshot) => {
+    latestEmails = snapshot.val() || {};
+    if (latestRooms) renderRooms();
+  }, (err) => console.warn('E-maily místností nelze načíst:', err));
+
+  const renderRooms = () => {
+    const rooms = mergeRoomEmails(latestRooms, latestEmails);
     if (!rooms || Object.keys(rooms).length === 0) {
       container.innerHTML = '<p class="input-hint">Žádné aktivní herní místnosti nebyly nalezeny. Spusťte hru u studentů.</p>';
       return;
@@ -802,29 +819,29 @@ let monitoringListenerUnsubscribe = null;
 
       html += `
         <tr style="border-bottom: 1px solid var(--border);">
-          <td style="padding: 0.75rem; font-family: monospace; font-size: 0.8rem;">${roomId}</td>
+          <td style="padding: 0.75rem; font-family: monospace; font-size: 0.8rem;">${escapeHtml(roomId)}</td>
           <td style="padding: 0.75rem;">
-            <strong>${p1Name}</strong><br>
-            <span class="status-badge ${p1Online}">${p1Online}</span> <span class="input-hint">${p1Email}</span>
+            <strong>${escapeHtml(p1Name)}</strong><br>
+            <span class="status-badge ${p1Online}">${p1Online}</span> <span class="input-hint">${escapeHtml(p1Email)}</span>
           </td>
           <td style="padding: 0.75rem;">
-            <strong>${p2Name}</strong><br>
-            <span class="status-badge ${p2Online}">${p2Online}</span> <span class="input-hint">${p2Email}</span>
+            <strong>${escapeHtml(p2Name)}</strong><br>
+            <span class="status-badge ${p2Online}">${p2Online}</span> <span class="input-hint">${escapeHtml(p2Email)}</span>
           </td>
           <td style="padding: 0.75rem;">
-            <span class="level-badge">${gameState}</span>
+            <span class="level-badge">${escapeHtml(gameState)}</span>
           </td>
           <td style="padding: 0.75rem; font-weight: 700; color: ${reflectionUnlocked ? 'var(--success)' : 'var(--muted)'};">
             ${reflectionUnlocked ? 'Odemčeno' : 'Uzamčeno'}
           </td>
           <td style="padding: 0.75rem;">
-            <button class="btn-table-action ${reflectionBtnClass}" data-action="toggle-reflection" data-room="${roomId}" data-current="${reflectionUnlocked}">
+            <button class="btn-table-action ${reflectionBtnClass}" data-action="toggle-reflection" data-room="${escapeHtml(roomId)}" data-current="${reflectionUnlocked}">
               ${reflectionBtnText}
             </button>
-            <button class="btn-table-action btn-secondary" data-action="restart-room" data-room="${roomId}" style="background: #ffe0d5; color: #ff6f79;">
+            <button class="btn-table-action btn-secondary" data-action="restart-room" data-room="${escapeHtml(roomId)}" style="background: #ffe0d5; color: #ff6f79;">
               🔄 Restart
             </button>
-            <button class="btn-table-action btn-secondary" data-action="delete-room" data-room="${roomId}" style="background: #ffe0e0; color: #e74c3c;">
+            <button class="btn-table-action btn-secondary" data-action="delete-room" data-room="${escapeHtml(roomId)}" style="background: #ffe0e0; color: #e74c3c;">
               🗑️ Smazat
             </button>
           </td>
@@ -862,14 +879,20 @@ let monitoringListenerUnsubscribe = null;
         } else if (action === 'delete-room') {
           if (confirm(`Opravdu chcete kompletně smazat místnost ${rId}?`)) {
             await remove(ref(db, `rooms/${rId}`));
+            await remove(ref(db, `roomEmails/${rId}`)).catch((err) => console.warn('E-maily místnosti se nepodařilo smazat:', err));
             showMessage('monitoringMessage', `Místnost ${rId} byla smazána.`, 'success');
           }
         }
       };
     });
+  };
+
+  monitoringListenerUnsubscribe = onValue(roomsRef, (snapshot) => {
+    latestRooms = snapshot.val() || {};
+    renderRooms();
   }, (err) => {
     console.error("Chyba při načítání místností:", err);
-    container.innerHTML = `<p class="error-message" style="color: var(--error); background: rgba(231, 76, 60, 0.1); padding: 1rem; border-radius: 12px; border: 1px solid rgba(231, 76, 60, 0.2);">Chyba při načítání místností: ${err.message}.<br><br><small>Tip: Ujistěte se, že máte nasazená aktuální databázová pravidla (<code>firebase deploy --only database</code>) a že se váš přihlášený e-mail přesně shoduje s e-mailem v pravidlech.</small></p>`;
+    container.innerHTML = `<p class="error-message" style="color: var(--error); background: rgba(231, 76, 60, 0.1); padding: 1rem; border-radius: 12px; border: 1px solid rgba(231, 76, 60, 0.2);">Chyba při načítání místností: ${escapeHtml(err.message)}.<br><br><small>Tip: Ujistěte se, že máte nasazená aktuální databázová pravidla (<code>firebase deploy --only database</code>) a že se váš přihlášený e-mail přesně shoduje s e-mailem v pravidlech.</small></p>`;
   });
 }
 

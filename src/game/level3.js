@@ -1,4 +1,5 @@
 import { ref, onValue, set, update, get, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js';
+import { escapeHtml } from '../escapeHtml.js';
 
 export function initLevel3(db, pairId, role, animal, avatar) {
   const isSova = (role === 'player1');
@@ -94,7 +95,7 @@ function startBridgeGame(db, pairId, role, animal, avatar, N, T, K, bridgeRef) {
     <div id="bridge-container">
       <div class="role-indicator-header" style="text-align: center; margin-bottom: 0.8rem; font-family: 'Fredoka', 'Segoe UI', sans-serif;">
         <span class="role-badge" id="role-badge-display">
-          Jsi: ${animal || (isSova ? 'Sova' : 'Rys')}
+          Jsi: ${escapeHtml(animal || (isSova ? 'Sova' : 'Rys'))}
         </span>
       </div>
       
@@ -145,8 +146,8 @@ function startBridgeGame(db, pairId, role, animal, avatar, N, T, K, bridgeRef) {
 
     if (badgeEl) {
       badgeEl.innerHTML = `
-        <img src="assets/avatars/${myAvatar}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.4);" />
-        <span>Jsi: <strong style="color: ${isSova ? 'var(--sova-color, #3498db)' : 'var(--rys-color, #e67e22)'}">${myAnimal}</strong></span>
+        <img src="assets/avatars/${escapeHtml(myAvatar)}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.4);" />
+        <span>Jsi: <strong style="color: ${isSova ? 'var(--sova-color, #3498db)' : 'var(--rys-color, #e67e22)'}">${escapeHtml(myAnimal)}</strong></span>
       `;
     }
   });
@@ -233,7 +234,7 @@ function startBridgeGame(db, pairId, role, animal, avatar, N, T, K, bridgeRef) {
     } else if (phase === 'playing') {
       phaseStatusEl.innerHTML = isActive
         ? `🏃 Tvůj tah! Najdi všech ${K} zelených políček.`
-        : `👀 Sleduješ tahy hráče ${partnerAnimal}...`;
+        : `👀 Sleduješ tahy hráče ${escapeHtml(partnerAnimal)}...`;
       phaseStatusEl.style.color = isActive ? '#3498db' : '#9b59b6';
 
       // Render interactive/view grid
@@ -527,7 +528,7 @@ function startBridgeGame(db, pairId, role, animal, avatar, N, T, K, bridgeRef) {
         <div class="final-reaction-modal">
           <h2>${activeSuccess ? '👏 Parťák most překonal!' : '😢 Parťák z mostu spadl!'}</h2>
           <p style="margin-bottom: 1.5rem; color: var(--muted); font-size: 1.05rem;">
-            Hráč ${partnerAnimal} svou cestu dokončil s výsledkem: ${activeSuccess ? 'ÚSPĚCH' : 'NEÚSPĚCH'}.<br>
+            Hráč ${escapeHtml(partnerAnimal)} svou cestu dokončil s výsledkem: ${activeSuccess ? 'ÚSPĚCH' : 'NEÚSPĚCH'}.<br>
             <strong>Musíš zvolit jednu z reakcí, aby hra mohla pokračovat:</strong>
           </p>
           <div class="final-buttons">

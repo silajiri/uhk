@@ -1,4 +1,5 @@
 import { ref, onValue, set, update, serverTimestamp, get } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js';
+import { escapeHtml } from '../escapeHtml.js';
 
 export function initLevel2(db, pairId, role, animal, avatar) {
   const isSova = (role === 'player1');
@@ -31,21 +32,21 @@ export function initLevel2(db, pairId, role, animal, avatar) {
       <div id="frost-overlay"></div>
       <div id="level2-role-header" class="role-indicator-header" style="text-align: center; margin-bottom: 0.8rem; font-family: 'Fredoka', 'Segoe UI', sans-serif;">
         <span style="background: var(--primary); color: white; padding: 0.4rem 1.2rem; border-radius: 20px; font-size: 1rem; font-weight: bold; box-shadow: var(--shadow); border: 2px solid rgba(255, 255, 255, 0.1); display: inline-flex; align-items: center; gap: 8px; justify-content: center;">
-          <img src="assets/avatars/${myAvatar}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.4);" />
-          <span>Jsi: <strong style="color: ${isSova ? 'var(--sova-color, #3498db)' : 'var(--rys-color, #e67e22)'}">${myAnimal}</strong> (Teplotní strážce)</span>
+          <img src="assets/avatars/${escapeHtml(myAvatar)}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.4);" />
+          <span>Jsi: <strong style="color: ${isSova ? 'var(--sova-color, #3498db)' : 'var(--rys-color, #e67e22)'}">${escapeHtml(myAnimal)}</strong> (Teplotní strážce)</span>
         </span>
       </div>
       <div class="level-instructions" style="display: none;"></div>
       <div class="warmth-bars">
         <div class="bar-container">
-          <label id="label-player1">Teplo: ${sovaAnimal} ${isSova ? '<span class="role-ty-badge" style="background: rgba(52, 152, 219, 0.18); color: var(--sova-color, #3498db); padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.85rem; font-weight: 800; border: 1px solid rgba(52, 152, 219, 0.35); margin-left: 0.5rem; display: inline-block; box-shadow: 0 0 10px rgba(52, 152, 219, 0.25);">TY</span>' : ''}</label>
+          <label id="label-player1">Teplo: ${escapeHtml(sovaAnimal)} ${isSova ? '<span class="role-ty-badge" style="background: rgba(52, 152, 219, 0.18); color: var(--sova-color, #3498db); padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.85rem; font-weight: 800; border: 1px solid rgba(52, 152, 219, 0.35); margin-left: 0.5rem; display: inline-block; box-shadow: 0 0 10px rgba(52, 152, 219, 0.25);">TY</span>' : ''}</label>
           <div class="progress-bar">
             <div id="bar-player1" class="fill" style="width: 100%"></div>
             <div class="progress-bar-bubbles" id="bubbles-player1"></div>
           </div>
         </div>
         <div class="bar-container">
-          <label id="label-player2">Teplo: ${rysAnimal} ${!isSova ? '<span class="role-ty-badge" style="background: rgba(230, 126, 34, 0.18); color: var(--rys-color, #e67e22); padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.85rem; font-weight: 800; border: 1px solid rgba(230, 126, 34, 0.35); margin-left: 0.5rem; display: inline-block; box-shadow: 0 0 10px rgba(230, 126, 34, 0.25);">TY</span>' : ''}</label>
+          <label id="label-player2">Teplo: ${escapeHtml(rysAnimal)} ${!isSova ? '<span class="role-ty-badge" style="background: rgba(230, 126, 34, 0.18); color: var(--rys-color, #e67e22); padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.85rem; font-weight: 800; border: 1px solid rgba(230, 126, 34, 0.35); margin-left: 0.5rem; display: inline-block; box-shadow: 0 0 10px rgba(230, 126, 34, 0.25);">TY</span>' : ''}</label>
           <div class="progress-bar">
             <div id="bar-player2" class="fill" style="width: 100%"></div>
             <div class="progress-bar-bubbles" id="bubbles-player2"></div>
@@ -56,8 +57,8 @@ export function initLevel2(db, pairId, role, animal, avatar) {
       <div class="crystal-scene">
         <!-- Levý avatar (Sova) -->
         <div id="crystal-avatar-player1" class="crystal-avatar player1-avatar">
-          <img src="assets/avatars/default.svg" id="crystal-img-player1" alt="${sovaAnimal}" />
-          <span class="avatar-label" id="crystal-label-player1">${sovaAnimal}</span>
+          <img src="assets/avatars/default.svg" id="crystal-img-player1" alt="${escapeHtml(sovaAnimal)}" />
+          <span class="avatar-label" id="crystal-label-player1">${escapeHtml(sovaAnimal)}</span>
         </div>
  
         <!-- Krystal -->
@@ -75,8 +76,8 @@ export function initLevel2(db, pairId, role, animal, avatar) {
  
         <!-- Pravý avatar (Rys) -->
         <div id="crystal-avatar-player2" class="crystal-avatar player2-avatar">
-          <img src="assets/avatars/default.svg" id="crystal-img-player2" alt="${rysAnimal}" />
-          <span class="avatar-label" id="crystal-label-player2">${rysAnimal}</span>
+          <img src="assets/avatars/default.svg" id="crystal-img-player2" alt="${escapeHtml(rysAnimal)}" />
+          <span class="avatar-label" id="crystal-label-player2">${escapeHtml(rysAnimal)}</span>
         </div>
       </div>
 
@@ -154,8 +155,8 @@ export function initLevel2(db, pairId, role, animal, avatar) {
     if (headerEl) {
       headerEl.innerHTML = `
         <span style="background: var(--primary); color: white; padding: 0.4rem 1.2rem; border-radius: 20px; font-size: 1rem; font-weight: bold; box-shadow: var(--shadow); border: 2px solid rgba(255, 255, 255, 0.1); display: inline-flex; align-items: center; gap: 8px; justify-content: center;">
-          <img src="assets/avatars/${myAvatar}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.4);" />
-          <span>Jsi: <strong style="color: ${isSova ? 'var(--sova-color, #3498db)' : 'var(--rys-color, #e67e22)'}">${myAnimal}</strong> (Teplotní strážce)</span>
+          <img src="assets/avatars/${escapeHtml(myAvatar)}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.4);" />
+          <span>Jsi: <strong style="color: ${isSova ? 'var(--sova-color, #3498db)' : 'var(--rys-color, #e67e22)'}">${escapeHtml(myAnimal)}</strong> (Teplotní strážce)</span>
         </span>
       `;
     }
@@ -164,10 +165,10 @@ export function initLevel2(db, pairId, role, animal, avatar) {
     const label1 = document.getElementById('label-player1');
     const label2 = document.getElementById('label-player2');
     if (label1) {
-      label1.innerHTML = `Teplo: ${sovaAnimal} ${isSova ? '<span class="role-ty-badge" style="background: rgba(52, 152, 219, 0.18); color: var(--sova-color, #3498db); padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.85rem; font-weight: 800; border: 1px solid rgba(52, 152, 219, 0.35); margin-left: 0.5rem; display: inline-block; box-shadow: 0 0 10px rgba(52, 152, 219, 0.25);">TY</span>' : ''}`;
+      label1.innerHTML = `Teplo: ${escapeHtml(sovaAnimal)} ${isSova ? '<span class="role-ty-badge" style="background: rgba(52, 152, 219, 0.18); color: var(--sova-color, #3498db); padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.85rem; font-weight: 800; border: 1px solid rgba(52, 152, 219, 0.35); margin-left: 0.5rem; display: inline-block; box-shadow: 0 0 10px rgba(52, 152, 219, 0.25);">TY</span>' : ''}`;
     }
     if (label2) {
-      label2.innerHTML = `Teplo: ${rysAnimal} ${!isSova ? '<span class="role-ty-badge" style="background: rgba(230, 126, 34, 0.18); color: var(--rys-color, #e67e22); padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.85rem; font-weight: 800; border: 1px solid rgba(230, 126, 34, 0.35); margin-left: 0.5rem; display: inline-block; box-shadow: 0 0 10px rgba(230, 126, 34, 0.25);">TY</span>' : ''}`;
+      label2.innerHTML = `Teplo: ${escapeHtml(rysAnimal)} ${!isSova ? '<span class="role-ty-badge" style="background: rgba(230, 126, 34, 0.18); color: var(--rys-color, #e67e22); padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.85rem; font-weight: 800; border: 1px solid rgba(230, 126, 34, 0.35); margin-left: 0.5rem; display: inline-block; box-shadow: 0 0 10px rgba(230, 126, 34, 0.25);">TY</span>' : ''}`;
     }
 
     if (!levelRefListenerRegistered) {
@@ -235,11 +236,11 @@ export function initLevel2(db, pairId, role, animal, avatar) {
               showWaitingOverlay();
             }
           } else {
-            const title = `${myAnimal} (Teplotní strážce)`;
-            const text = `Tvoje role v této úrovni: <strong style='color: ${isSova ? "var(--sova-color, #3498db)" : "var(--rys-color, #e67e22)"}; font-size: 1.3rem;'>${myAnimal}</strong>.<br><br>` +
+            const title = `${escapeHtml(myAnimal)} (Teplotní strážce)`;
+            const text = `Tvoje role v této úrovni: <strong style='color: ${isSova ? "var(--sova-color, #3498db)" : "var(--rys-color, #e67e22)"}; font-size: 1.3rem;'>${escapeHtml(myAnimal)}</strong>.<br><br>` +
               `Ocitli jste se v mrazivé mlze, která vám postupně ubírá teplo. Uprostřed obrazovky vidíte své teplotní stupnice.<br><br>` +
               `Pouze držitel krystalu se zahřívá, zatímco druhý hráč mrzne. Musíte si krystal střídat klikáním na tlačítko tak, aby nikdo z vás nezmrzl (teplota nesmí klesnout na nulu).<br><br>` +
-              `Pokud začínáte mrznout, klikněte na tlačítko <em>Mrznu! Potřebuji teplo!</em>, které upozorní tvého parťáka <strong>${partnerAnimal}</strong>. Musíte spolu vydržet 120 sekund.`;
+              `Pokud začínáte mrznout, klikněte na tlačítko <em>Mrznu! Potřebuji teplo!</em>, které upozorní tvého parťáka <strong>${escapeHtml(partnerAnimal)}</strong>. Musíte spolu vydržet 120 sekund.`;
 
             showInstructionsModal(title, text, () => {
               const updates = {};

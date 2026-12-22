@@ -37,15 +37,20 @@ function setCorsHeaders(res) {
 }
 
 function isAllowedOrigin(req) {
-  const origin = req.get('origin') || req.get('referer');
-  if (!origin) return false;
+  const source = req.get('origin') || req.get('referer');
+  if (!source) return false;
 
-  // Check if origin matches allowed list
-  return ALLOWED_ORIGINS.some(allowed => origin.startsWith(allowed));
+  // Porovnává se celý origin; startsWith by pustil i např. https://silajiri.github.io.utocnik.cz
+  try {
+    return ALLOWED_ORIGINS.includes(new URL(source).origin);
+  } catch (err) {
+    return false;
+  }
 }
 
-function isAdmin(email) {
-  return ADMIN_EMAILS.includes(email.toLowerCase());
+// Správce musí mít e-mail v seznamu a zároveň ověřený
+function isAdmin(token) {
+  return token.email_verified === true && ADMIN_EMAILS.includes(token.email.toLowerCase());
 }
 
 
@@ -77,8 +82,13 @@ exports.lookupMappingByEmail = functions.region('europe-west1').https.onRequest(
       return res.status(401).json({ status: 'error', message: 'Nelze získat e-mail z tokenu' });
     }
 
+    // Neověřený e-mail může patřit někomu jinému
+    if (decodedToken.email_verified !== true) {
+      return res.status(403).json({ status: 'error', message: 'E-mail účtu není ověřený. Přihlaste se přes Google.' });
+    }
+
     // Check if user is admin
-    if (isAdmin(email)) {
+    if (isAdmin(decodedToken)) {
       return res.status(200).json({ status: 'success', role: 'admin', email });
     }
 
@@ -93,16 +103,18 @@ exports.lookupMappingByEmail = functions.region('europe-west1').https.onRequest(
     const mappingSnap = await db.ref('/mappings').child(encodeEmailKey(email)).once('value');
     const mapping = mappingSnap.val();
 
-    if (!mapping && !isAdmin(email)) {
+    if (!mapping) {
       return res.status(404).json({ status: 'error', message: 'Nebylo nalezeno mapování pro tento e-mail' });
     }
 
     // Propojení UID s místností pro Security Rules
     if (mapping && mapping.pairId) {
       const playerKey = mapping.role === 'player1' ? 'animal1' : 'animal2';
-      await db.ref(`/rooms/${mapping.pairId}/players/${playerKey}`).update({
-        uid: decodedToken.uid,
-        email: email
+      // E-mail patří do /roomEmails (čte jen správce); v místnosti by ho viděl spoluhráč před odmaskováním
+      await db.ref().update({
+        [`rooms/${mapping.pairId}/players/${playerKey}/uid`]: decodedToken.uid,
+        [`rooms/${mapping.pairId}/players/${playerKey}/email`]: null,
+        [`roomEmails/${mapping.pairId}/${playerKey}`]: email
       });
     }
 
@@ -154,7 +166,7 @@ exports.saveGameData = functions.region('europe-west1').https.onRequest(async (r
         return res.status(401).json({ status: 'error', message: 'Nelze získat e-mail z tokenu' });
       }
 
-      if (!isAdmin(email)) {
+      if (!isAdmin(decodedToken)) {
         return res.status(403).json({ status: 'error', message: 'Přístup odepřen. Pouze správci.' });
       }
 
@@ -255,7 +267,7 @@ exports.saveGameData = functions.region('europe-west1').https.onRequest(async (r
     }
 
     // Verify admin
-    if (!isAdmin(email)) {
+    if (!isAdmin(decodedToken)) {
       return res.status(403).json({ status: 'error', message: 'Přístup odepřen. Pouze správci.' });
     }
 

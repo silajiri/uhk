@@ -1,4 +1,5 @@
 import { ref, set, onValue, update, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js';
+import { escapeHtml } from '../escapeHtml.js';
 
 let localSignalState = { type: null, count: 0 };
 
@@ -19,8 +20,8 @@ export function initLevel1(db, pairId, role, animal, avatar) {
     <div id="level1-container" class="${isSova ? 'sova-view' : 'rys-view'}">
       <div id="level1-role-header" class="role-indicator-header" style="text-align: center; margin-bottom: 0.8rem; font-family: 'Fredoka', 'Segoe UI', sans-serif;">
         <span style="background: var(--primary); color: white; padding: 0.4rem 1.2rem; border-radius: 20px; font-size: 1rem; font-weight: bold; box-shadow: var(--shadow); border: 2px solid rgba(255, 255, 255, 0.1); display: inline-flex; align-items: center; gap: 8px; justify-content: center;">
-          <img src="assets/avatars/${myAvatar}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.4);" />
-          <span>Jsi: <strong style="color: ${isSova ? 'var(--sova-color, #3498db)' : 'var(--rys-color, #e67e22)'}">${myAnimal}</strong> (${isSova ? 'Navigátor' : 'Poutník'})</span>
+          <img src="assets/avatars/${escapeHtml(myAvatar)}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.4);" />
+          <span>Jsi: <strong style="color: ${isSova ? 'var(--sova-color, #3498db)' : 'var(--rys-color, #e67e22)'}">${escapeHtml(myAnimal)}</strong> (${isSova ? 'Navigátor' : 'Poutník'})</span>
         </span>
       </div>
       <div class="level-instructions" style="display: none;"></div>
@@ -57,8 +58,8 @@ export function initLevel1(db, pairId, role, animal, avatar) {
     if (headerEl) {
       headerEl.innerHTML = `
         <span style="background: var(--primary); color: white; padding: 0.4rem 1.2rem; border-radius: 20px; font-size: 1rem; font-weight: bold; box-shadow: var(--shadow); border: 2px solid rgba(255, 255, 255, 0.1); display: inline-flex; align-items: center; gap: 8px; justify-content: center;">
-          <img src="assets/avatars/${myAvatar}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.4);" />
-          <span>Jsi: <strong style="color: ${isSova ? 'var(--sova-color, #3498db)' : 'var(--rys-color, #e67e22)'}">${myAnimal}</strong> (${isSova ? 'Navigátor' : 'Poutník'})</span>
+          <img src="assets/avatars/${escapeHtml(myAvatar)}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.4);" />
+          <span>Jsi: <strong style="color: ${isSova ? 'var(--sova-color, #3498db)' : 'var(--rys-color, #e67e22)'}">${escapeHtml(myAnimal)}</strong> (${isSova ? 'Navigátor' : 'Poutník'})</span>
         </span>
       `;
     }
@@ -66,11 +67,11 @@ export function initLevel1(db, pairId, role, animal, avatar) {
     // Zobrazení instrukcí jako modal ke schválení (pouze jednou)
     if (!instructionsShown) {
       instructionsShown = true;
-      const title = isSova ? `${myAnimal} (Navigátor)` : `${myAnimal} (Poutník)`;
-      const text = `Tvoje role v této úrovni: <strong style="color: ${isSova ? "var(--sova-color, #3498db)" : "var(--rys-color, #e67e22)"}; font-size: 1.3rem;">${myAnimal} (${isSova ? "Navigátor" : "Poutník"})</strong>.<br><br>` +
+      const title = isSova ? `${escapeHtml(myAnimal)} (Navigátor)` : `${escapeHtml(myAnimal)} (Poutník)`;
+      const text = `Tvoje role v této úrovni: <strong style="color: ${isSova ? "var(--sova-color, #3498db)" : "var(--rys-color, #e67e22)"}; font-size: 1.3rem;">${escapeHtml(myAnimal)} (${isSova ? "Navigátor" : "Poutník"})</strong>.<br><br>` +
         (isSova 
-          ? `Vidíš celou mapu lesa i skryté pasti. Tvým úkolem je bezpečně navigovat <strong>${partnerAnimal}</strong> (parťáka) do zeleného cíle.<br><br>Pomocí tlačítek ve tvaru šipek mu vysílej signály, kudy má jít, případně ho zastav tlačítkem STOP nebo upozorni na PAST.`
-          : `Nacházíš se v absolutní tmě mlžného lesa a vidíš jen svůj svítící bod. Nemůžeš se hýbat sám bez rozmyslu, protože v lese číhají neviditelné pasti!<br><br>Sleduj velké blikající signály od <strong>${partnerAnimal}</strong> (parťáka), která má mapu, a pohybuj se šipkami na klávesnici podle jejích rad.`);
+          ? `Vidíš celou mapu lesa i skryté pasti. Tvým úkolem je bezpečně navigovat <strong>${escapeHtml(partnerAnimal)}</strong> (parťáka) do zeleného cíle.<br><br>Pomocí tlačítek ve tvaru šipek mu vysílej signály, kudy má jít, případně ho zastav tlačítkem STOP nebo upozorni na PAST.`
+          : `Nacházíš se v absolutní tmě mlžného lesa a vidíš jen svůj svítící bod. Nemůžeš se hýbat sám bez rozmyslu, protože v lese číhají neviditelné pasti!<br><br>Sleduj velké blikající signály od <strong>${escapeHtml(partnerAnimal)}</strong> (parťáka), která má mapu, a pohybuj se šipkami na klávesnici podle jejích rad.`);
       showInstructionsModal(title, text);
     }
 
@@ -360,7 +361,7 @@ function showSignalOverlay(type, count, el) {
 function handleCollision(db, pairId, startPos, myAnimal) {
   const name = myAnimal || "Poutník";
   const collisionData = {
-    message: `⚠️ Pád do pasti! ${name} narazil na neviditelnou překážku a vrací se na začátek lesa.`,
+    message: `⚠️ Pád do pasti! ${escapeHtml(name)} narazil na neviditelnou překážku a vrací se na začátek lesa.`,
     timestamp: serverTimestamp()
   };
   set(ref(db, `rooms/${pairId}/actions/level1_darkness/collision`), collisionData);
@@ -439,7 +440,7 @@ function showCollisionModal(text, myAnimal) {
       <div style="font-size: 4rem; margin-bottom: 1rem;">⚠️</div>
       <h2 style="color: var(--error); margin: 0 0 1rem 0; font-size: 1.6rem;">Pozor! Pád do pasti!</h2>
       <p style="font-size: 1.15rem; line-height: 1.6; margin: 0 0 2rem 0; color: var(--text);">
-        ${name} narazil na neviditelnou překážku a vrací se na začátek lesa. Sledujte pozorně navigaci!
+        ${escapeHtml(name)} narazil na neviditelnou překážku a vrací se na začátek lesa. Sledujte pozorně navigaci!
       </p>
       <button id="btn-dismiss-collision" class="btn-crystal" style="background: var(--error); color: white; border: none; padding: 1rem 2.5rem; font-size: 1.2rem; cursor: pointer; width: 100%;">
         🏃 Rozumím, zkusit znovu
